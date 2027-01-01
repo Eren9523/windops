@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f4f7fb" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23215ff1'/%3E%3Cpath d='M5 13L13 29L20 13L26 29L35 10' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E"
+    />
+    <meta name="robots" content="noindex,nofollow,noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'sha256-Gq4xxYeLqd1REWqn7pFiCBGo6k1aStTj86PRbT1tJt4='; worker-src 'self' blob:; connect-src 'self' https://eren9523.github.io/windops/ https://windops.eren9523.fun https://windops.eren9523.fun:8443; object-src 'none'; base-uri 'none'">
+    <link rel="license" href="./third-party-notices.txt">
+    <link rel="describedby" href="./data-source.txt">
+    <title>风鉴 WindOps · 风电设备智能运维工作台</title>
+  </head>
+  <body style="margin: 0">
+    <div id="root"><section id="wind-start" role="status" aria-live="polite">
+  <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
+    <path fill="#235ff3" d="M18 18C10 11 20 2 29 1Q25 13 21 18Z"/>
+    <path fill="#123cb2" d="M23 19C35 16 39 29 38 36Q27 30 22 23Z"/>
+    <path fill="#08a9ab" d="M18 23C15 34 4 28 0 21Q11 19 17 20Z"/>
+    <circle cx="20" cy="20.5" r="2.1" fill="#1552db"/>
+  </svg>
+  <b>风鉴 WindOps</b>
+  <span>正在载入风电运维工作台</span>
+  <div hidden><a id="wind-other" hidden>备用入口</a><button type="button" id="wind-retry">重新加载</button></div>
+</section>
+<style>
+#wind-start{display:grid;place-content:center;justify-items:center;min-height:100vh;gap:12px;background:#f5f8fc;color:#182e46;font:14px system-ui,sans-serif}
+#wind-start b{font-size:22px}#wind-start span{color:#526982}
+#wind-start div:not([hidden]){display:flex;gap:8px;margin-top:8px}
+#wind-start a,#wind-start button{border:1px solid #ccd8ec;background:white;padding:10px 17px;border-radius:7px;cursor:pointer;font:inherit;color:#194bc4;text-decoration:none}
+#wind-retry:disabled{display:none}#wind-start a{color:white;background:#215ff1;border-color:#215ff1}
+@media(prefers-reduced-motion:no-preference){#wind-start svg{animation:windSpin 4s linear infinite}}
+@keyframes windSpin{to{transform:rotate(360deg)}}
+</style>
+</div><script>// Shared by the release page and its scoped service worker. Only static
+// build artifacts with known hashes can be fetched from the two networks.
+function windNetwork(scope) {
+  const origins = {
+    pages: 'https://eren9523.github.io/windops/',
+    primary: 'https://windops.eren9523.fun/',
+    alt: 'https://windops.eren9523.fun:8443/'
+  }
+  const manifest = {"app-3e059ee85dff64237c.js":"sha256-PgWe6F3/ZCN8x8Xy3SXqxmCnv9kde2KQvgkznW+N/IU=","TrendChart-DJ59E2Vq.js":"sha256-LEt7waJyzVBCkcrLkSFoACNWElwwbAyD2cU7Y16V6/g=","nacelle-CqBPimz_.webp":"sha256-VLusjBLjPiguSUFexFmkfdnZQ94X9kNfJXqlKRPYiX8=","motor-Di_t2SlX.webp":"sha256-9vimX6P8QmJcHv9Vp5nO4Irezo1YhTRYDQG8rd6oKIA=","kelmarsh-DA8iaHum.json":"sha256-0pE34mpdGOpT6Az38n9svnbB3Ufs5VwObCJbpCZuXbk="}
+  const prefix = 'windops-static-v3:' + new URL(scope).pathname + ':'
+  const cacheName = prefix + 'bc77baa054c2afb493'
+  const local = Object.keys(origins).find(id => origins[id] === scope)
+  const pending = new Map()
+  const key = name => new URL(name, scope).href
+  const cache = async () => {
+    try { return await caches.open(cacheName) } catch { return null }
+  }
+  async function valid(bytes, expected) {
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+    return 'sha256-' + btoa(String.fromCharCode(...hash)) === expected
+  }
+  function asResponse(name, bytes) {
+    const type = name.endsWith('.webp') ? 'image/webp' :
+      name.endsWith('.json') ? 'application/json' : 'text/javascript; charset=utf-8'
+    return new Response(bytes, {headers: {'Content-Type': type}})
+  }
+  async function download(name, source, signal) {
+    const url = source === 'local' ? key(name) : new URL(name, origins[source]).href
+    const response = await fetch(url, {
+      signal, credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
+      cache:'force-cache', integrity:manifest[name]
+    })
+    if (response.status !== 200) throw Error('Missing release asset')
+    const bytes = await response.arrayBuffer()
+    if (!await valid(bytes, manifest[name])) throw Error('Wrong release')
+    return {source, bytes}
+  }
+  async function load(name, prefer) {
+    const saved = await cache()
+    if (saved) {
+      try {
+        const hit = await saved.match(key(name))
+        if (hit) {
+          const bytes = await hit.arrayBuffer()
+          if (await valid(bytes, manifest[name])) return {source:'cache', bytes}
+          await saved.delete(key(name))
+        }
+      } catch { /* Storage is optional. */ }
+    }
+    const stop = new AbortController()
+    const deadline = setTimeout(() => stop.abort(), 20000)
+    const timers = []
+    // The first file races end to end. Use the winner for later requests and
+    // hedge only after a delay or a failure. Avoid extra data on slow devices.
+    const order = local ? ['pages','primary','alt'] : ['local']
+    if (order.includes(prefer)) order.unshift(...order.splice(order.indexOf(prefer),1))
+    const delays = prefer ? [0,900,2400] : [0,0,1800]
+    const wake = []
+    try {
+      const attempts = order.map((source, i) => {
+        const start = new Promise(resolve => {
+          wake[i] = resolve
+          if (!delays[i]) resolve()
+          else timers.push(setTimeout(resolve,delays[i]))
+        })
+        return start.then(() => download(name,source,stop.signal)).catch(error => {
+          if (!stop.signal.aborted) wake.slice(i+1).forEach(go => go())
+          throw error
+        })
+      })
+      const winner = await Promise.any(attempts)
+      stop.abort()
+      if (saved) {
+        try { await saved.put(key(name),asResponse(name,winner.bytes)) } catch { /* Quota */ }
+      }
+      return winner
+    } finally {
+      timers.forEach(clearTimeout)
+      stop.abort()
+    }
+  }
+  function get(name, prefer) {
+    if (!Object.hasOwn(manifest,name)) return Promise.reject(Error('Unknown release asset'))
+    if (!pending.has(name)) pending.set(name,load(name,prefer).finally(() => pending.delete(name)))
+    return pending.get(name)
+  }
+  return {manifest,cacheName,prefix,local,origins,get,asResponse,valid}
+}
+
+(() => {
+  const root = new URL('./', location.href).href
+  const net = windNetwork(root)
+  const status = document.querySelector('#wind-start span')
+  const retry = document.getElementById('wind-retry')
+  const other = document.getElementById('wind-other')
+  const actions = retry.parentElement
+  const app = Object.keys(net.manifest).find(name => name.startsWith('app-'))
+  const saveData = navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || '')
+  if (net.local) {
+    const link = new URL(net.local === 'pages' ? net.origins.primary : net.origins.pages)
+    if (/^#(?:W0[1-3]|yield|E(?:0[1-9]|1[0-9]|2[0-4])(?:-(?:plan|ticket))?)$/i.test(location.hash)) link.hash = location.hash
+    other.href = link.href
+    other.hidden = false
+  }
+  async function moduleFrom(bytes) {
+    const blob = URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}))
+    try { return await import(blob) } finally { URL.revokeObjectURL(blob) }
+  }
+  async function cacheRest(prefer) {
+    try {
+      if (!('serviceWorker' in navigator)) return
+      const reg = await navigator.serviceWorker.register(new URL('sw.js', root), {scope:root,updateViaCache:'none'})
+      await navigator.serviceWorker.ready
+      if (!saveData) setTimeout(() => reg.active?.postMessage({type:'wind-warm',prefer}),2200)
+    } catch { /* Private browsing and disabled storage must still work. */ }
+  }
+  async function boot() {
+    retry.disabled = true
+    actions.hidden = true
+    status.textContent = '正在载入风电运维工作台'
+    const wait = setTimeout(() => {
+      status.textContent = '正在尝试其他线路…'
+      if (net.local) actions.hidden = false
+    },4200)
+    try {
+      const result = await net.get(app, saveData ? net.local : null)
+      const prefer = result.source === 'cache' ? net.local : result.source
+      document.documentElement.dataset.windSource = result.source
+      const controlled = navigator.serviceWorker?.controller?.scriptURL === new URL('sw.js',root).href
+      const direct = controlled ? root : net.origins[prefer] || root
+      window.windPublic = Object.freeze({
+        file: name => new URL(name, direct).href,
+        chart: async name => moduleFrom((await net.get(name,prefer)).bytes),
+        history: async name => net.asResponse(name,(await net.get(name,prefer)).bytes)
+      })
+      await moduleFrom(result.bytes)
+      clearTimeout(wait)
+      void cacheRest(prefer)
+    } catch {
+      clearTimeout(wait)
+      status.textContent = '暂时无法载入工作台，请检查网络后重试'
+      actions.hidden = false
+      retry.disabled = false
+    }
+  }
+  retry.onclick = boot
+  void boot()
+})()
+</script>
+  </body>
+</html>

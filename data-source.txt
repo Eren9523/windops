@@ -1,0 +1,9 @@
+# Kelmarsh 公开风场观测数据
+
+本地样本包含英国 Kelmarsh 风场 6 台 Senvion MM92 机组一周的历史观测。时间从 **2024-01-01 00:00 到 2024-01-07 23:50 UTC**，每 10 分钟一条。6 台机组在同一时间网格各有 1,008 条记录，合计 6,048 条。选择年初第一个完整自然周，保留风速、功率和温度的自然变化。这个时段无法代表全年、其他场站或特定故障工况。
+
+## 来源与使用说明
+
+Charlie Plumley 与 Roberta Takeuchi，[*Kelmarsh wind farm data*，Zenodo 第 4 版](https://doi.org/10.5281/zenodo.16807551)，2025 年 8 月 12 日发布。数据由 Cubico Sustainable Investments Ltd 从 Greenbyte 二级 SCADA 系统导出，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可提供，按原状使用。再分发摘录时请保留作者、来源、许可与改动说明。数据提供方未为此应用或分析背书。
+
+本应用仅保留 2024 年 1 月 1 日至 7 日的 11 个观测字段，移除全空占位行，规范字段名并保留原始行号。云岭风场和工单采用独立合成数据。
