@@ -8,7 +8,7 @@ function windNetwork(scope) {
   }
   const manifest = {"app-3e059ee85dff64237c.js":"sha256-PgWe6F3/ZCN8x8Xy3SXqxmCnv9kde2KQvgkznW+N/IU=","TrendChart-DJ59E2Vq.js":"sha256-LEt7waJyzVBCkcrLkSFoACNWElwwbAyD2cU7Y16V6/g=","nacelle-CqBPimz_.webp":"sha256-VLusjBLjPiguSUFexFmkfdnZQ94X9kNfJXqlKRPYiX8=","motor-Di_t2SlX.webp":"sha256-9vimX6P8QmJcHv9Vp5nO4Irezo1YhTRYDQG8rd6oKIA=","kelmarsh-DA8iaHum.json":"sha256-0pE34mpdGOpT6Az38n9svnbB3Ufs5VwObCJbpCZuXbk="}
   const prefix = 'windops-static-v3:' + new URL(scope).pathname + ':'
-  const cacheName = prefix + 'bc77baa054c2afb493'
+  const cacheName = prefix + 'fe1bc00778eb4b01e3'
   const local = Object.keys(origins).find(id => origins[id] === scope)
   const pending = new Map()
   const key = name => new URL(name, scope).href
@@ -90,7 +90,7 @@ function windNetwork(scope) {
 // One installation per WindOps scope. Never intercept sibling project paths.
 const scope = self.registration.scope
 const net = windNetwork(scope)
-const home = 'sha256-4IGwwQ9+c4Zx9YieESRVsqjKrob/QuyWJN+DeCyNFvk='
+const home = 'sha256-cKPwNcHqy50nEWmhZSUqs1qylkYEhxEE/CFCHgw09l0='
 const page = new URL(scope)
 let prefer = net.local
 async function storePage() {

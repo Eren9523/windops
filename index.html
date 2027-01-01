@@ -10,10 +10,10 @@
     />
     <meta name="robots" content="noindex,nofollow,noarchive">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'sha256-Gq4xxYeLqd1REWqn7pFiCBGo6k1aStTj86PRbT1tJt4='; worker-src 'self' blob:; connect-src 'self' https://eren9523.github.io/windops/ https://windops.eren9523.fun https://windops.eren9523.fun:8443; object-src 'none'; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'sha256-95zuulHk/5bjCvSL10TUaPe6vEaAUtAcQT4BH/a/IMk='; worker-src 'self' blob:; connect-src 'self' https://eren9523.github.io/windops/ https://windops.eren9523.fun https://windops.eren9523.fun:8443; object-src 'none'; base-uri 'none'">
     <link rel="license" href="./third-party-notices.txt">
     <link rel="describedby" href="./data-source.txt">
-    <title>风鉴 WindOps · 风电设备智能运维工作台</title>
+    <title>&#39118;&#37492; WindOps &#183; &#39118;&#30005;&#35774;&#22791;&#26234;&#33021;&#36816;&#32500;&#24037;&#20316;&#21488;</title>
   </head>
   <body style="margin: 0">
     <div id="root"><section id="wind-start" role="status" aria-live="polite">
@@ -23,9 +23,9 @@
     <path fill="#08a9ab" d="M18 23C15 34 4 28 0 21Q11 19 17 20Z"/>
     <circle cx="20" cy="20.5" r="2.1" fill="#1552db"/>
   </svg>
-  <b>风鉴 WindOps</b>
-  <span>正在载入风电运维工作台</span>
-  <div hidden><a id="wind-other" hidden>备用入口</a><button type="button" id="wind-retry">重新加载</button></div>
+  <b>&#39118;&#37492; WindOps</b>
+  <span>&#27491;&#22312;&#36733;&#20837;&#39118;&#30005;&#36816;&#32500;&#24037;&#20316;&#21488;</span>
+  <div hidden><a id="wind-other" hidden>&#22791;&#29992;&#20837;&#21475;</a><button type="button" id="wind-retry">&#37325;&#26032;&#21152;&#36733;</button></div>
 </section>
 <style>
 #wind-start{display:grid;place-content:center;justify-items:center;min-height:100vh;gap:12px;background:#f5f8fc;color:#182e46;font:14px system-ui,sans-serif}
@@ -46,7 +46,7 @@ function windNetwork(scope) {
   }
   const manifest = {"app-3e059ee85dff64237c.js":"sha256-PgWe6F3/ZCN8x8Xy3SXqxmCnv9kde2KQvgkznW+N/IU=","TrendChart-DJ59E2Vq.js":"sha256-LEt7waJyzVBCkcrLkSFoACNWElwwbAyD2cU7Y16V6/g=","nacelle-CqBPimz_.webp":"sha256-VLusjBLjPiguSUFexFmkfdnZQ94X9kNfJXqlKRPYiX8=","motor-Di_t2SlX.webp":"sha256-9vimX6P8QmJcHv9Vp5nO4Irezo1YhTRYDQG8rd6oKIA=","kelmarsh-DA8iaHum.json":"sha256-0pE34mpdGOpT6Az38n9svnbB3Ufs5VwObCJbpCZuXbk="}
   const prefix = 'windops-static-v3:' + new URL(scope).pathname + ':'
-  const cacheName = prefix + 'bc77baa054c2afb493'
+  const cacheName = prefix + 'fe1bc00778eb4b01e3'
   const local = Object.keys(origins).find(id => origins[id] === scope)
   const pending = new Map()
   const key = name => new URL(name, scope).href
@@ -155,9 +155,9 @@ function windNetwork(scope) {
   async function boot() {
     retry.disabled = true
     actions.hidden = true
-    status.textContent = '正在载入风电运维工作台'
+    status.textContent = '\u6b63\u5728\u8f7d\u5165\u98ce\u7535\u8fd0\u7ef4\u5de5\u4f5c\u53f0'
     const wait = setTimeout(() => {
-      status.textContent = '正在尝试其他线路…'
+      status.textContent = '\u6b63\u5728\u5c1d\u8bd5\u5176\u4ed6\u7ebf\u8def\u2026'
       if (net.local) actions.hidden = false
     },4200)
     try {
@@ -176,7 +176,7 @@ function windNetwork(scope) {
       void cacheRest(prefer)
     } catch {
       clearTimeout(wait)
-      status.textContent = '暂时无法载入工作台，请检查网络后重试'
+      status.textContent = '\u6682\u65f6\u65e0\u6cd5\u8f7d\u5165\u5de5\u4f5c\u53f0\uff0c\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5'
       actions.hidden = false
       retry.disabled = false
     }
